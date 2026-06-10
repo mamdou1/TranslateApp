@@ -1,0 +1,17 @@
+# Dépendances
+node_modules/
+
+# Variables d'environnement (NE JAMAIS COMMITTER)
+.env
+
+# Logs
+logs/*.log
+
+# Système
+.DS_Store
+Thumbs.db
+
+# LibreTranslate (modèles téléchargés, ne pas versionner)
+venv/
+__pycache__/
+*.pyc

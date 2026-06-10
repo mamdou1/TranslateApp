@@ -1,0 +1,44 @@
+name: screentranslator
+description: Application de traduction automatique de Webtoons en superposition (Overlay)
+publish_to: "none"
+version: 1.0.0+1
+
+environment:
+  sdk: ">=3.0.0 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # Overlay système Android
+  flutter_overlay_window: ^0.4.2
+
+  # OCR local on-device
+  google_mlkit_text_recognition: ^0.13.0
+
+  # Capture d'écran MediaProjection
+  flutter_screen_capture: ^1.0.0
+
+  # Requêtes HTTP vers le backend
+  http: ^1.2.0
+
+  # Gestion du service d'arrière-plan
+  flutter_background_service: ^5.0.5
+
+  # Préférences persistantes (settings)
+  shared_preferences: ^2.2.2
+
+  # Gestion des permissions Android
+  permission_handler: ^11.2.0
+
+  # Icônes Material
+  cupertino_icons: ^1.0.6
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/images/
+  fonts:
+    - family: Poppins
+      fonts:
+        - asset: assets/fonts/Poppins-Regular.ttf
