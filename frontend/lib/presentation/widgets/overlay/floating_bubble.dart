@@ -10,12 +10,14 @@ class FloatingBubble extends StatefulWidget {
   final OverlayStatus status;
   final VoidCallback  onTap;
   final VoidCallback  onClear;
+  final VoidCallback  onClose;
 
   const FloatingBubble({
     super.key,
     required this.status,
     required this.onTap,
     required this.onClear,
+    required this.onClose,
   });
 
   @override
@@ -87,7 +89,10 @@ class _FloatingBubbleState extends State<FloatingBubble>
               leading: const Icon(Icons.close, color: Colors.red),
               title: const Text('Fermer l\'overlay',
                 style: TextStyle(color: Colors.red)),
-              onTap: () { Navigator.pop(context); },
+              onTap: () {
+                Navigator.pop(context);
+                widget.onClose();
+              },
             ),
           ],
         ),
@@ -103,10 +108,7 @@ class _FloatingBubbleState extends State<FloatingBubble>
 
   @override
   Widget build(BuildContext context) {
-    return Positioned(
-      bottom: 120,
-      right : 20,
-      child: GestureDetector(
+    return GestureDetector(
         onTap     : widget.onTap,
         onLongPress: () => _showContextMenu(context),
         child: AnimatedBuilder(
@@ -125,7 +127,7 @@ class _FloatingBubbleState extends State<FloatingBubble>
               shape      : BoxShape.circle,
               boxShadow  : [
                 BoxShadow(
-                  color  : _bubbleColor.withOpacity(0.4),
+                  color  : _bubbleColor.withValues(alpha: 0.4),
                   blurRadius   : 12,
                   spreadRadius : 2,
                 )
@@ -134,7 +136,6 @@ class _FloatingBubbleState extends State<FloatingBubble>
             child: Icon(_bubbleIcon, color: Colors.white, size: 28),
           ),
         ),
-      ),
     );
   }
 }

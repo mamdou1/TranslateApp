@@ -3,6 +3,7 @@
  * Le client Flutter doit envoyer : Authorization: Bearer <APP_SECRET_KEY>
  */
 const logger = require("../config/logger");
+const crypto = require("crypto");
 
 module.exports = (req, res, next) => {
   const authHeader = req.headers["authorization"];
@@ -14,7 +15,16 @@ module.exports = (req, res, next) => {
 
   const token = authHeader.split(" ")[1];
 
-  if (token !== process.env.APP_SECRET_KEY) {
+  const expected = process.env.APP_SECRET_KEY;
+  if (!expected) {
+    logger.error("APP_SECRET_KEY n'est pas configurée");
+    return res.status(503).json({ error: "Service non configuré" });
+  }
+  const valid = token.length === expected.length && crypto.timingSafeEqual(
+    Buffer.from(token),
+    Buffer.from(expected),
+  );
+  if (!valid) {
     logger.warn(`Auth refusée — clé invalide (IP: ${req.ip})`);
     return res.status(403).json({ error: "Accès interdit — clé API invalide" });
   }

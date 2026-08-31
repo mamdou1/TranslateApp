@@ -32,9 +32,9 @@ android {
 
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            // Une version de production doit être signée explicitement par le
+            // pipeline de publication; ne jamais réutiliser la clé debug.
+            signingConfig = null
         }
     }
 }

@@ -14,6 +14,11 @@ class PermissionHelper {
     final overlayGranted = await _requestOverlayPermission(context);
     if (!overlayGranted) return false;
 
+    // Android 13+ peut refuser la notification des services foreground.
+    // Un refus ne bloque pas les anciennes versions ni le dialogue système de
+    // MediaProjection, mais la demande est effectuée explicitement.
+    await Permission.notification.request();
+
     return true;
     // Note : MediaProjection est demandée au moment du déclenchement
     // de la capture (comportement Android standard)
@@ -30,7 +35,7 @@ class PermissionHelper {
         builder: (_) => AlertDialog(
           title: const Text('Permission requise'),
           content: const Text(
-            'ScreenTranslator doit afficher une superposition '
+            'Manga Trad doit afficher une superposition '
             'sur les autres applications pour afficher les traductions.',
           ),
           actions: [

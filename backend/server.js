@@ -20,7 +20,11 @@ const PORT = process.env.PORT || 3000;
 
 // ── Sécurité de base ─────────────────────────────────────────────────────────
 app.use(helmet());
-app.use(cors({ origin: "*" })); // Restreindre en production si nécessaire
+const configuredOrigin = process.env.CORS_ORIGIN;
+const allowedOrigin = !configuredOrigin || configuredOrigin === "false"
+  ? false
+  : configuredOrigin;
+app.use(cors({ origin: allowedOrigin }));
 
 // ── Parsing ──────────────────────────────────────────────────────────────────
 app.use(express.json({ limit: "50kb" })); // Texte uniquement, pas d'images
@@ -50,12 +54,14 @@ app.use((req, res) => {
 app.use(errorHandler);
 
 // ── Démarrage ────────────────────────────────────────────────────────────────
-app.listen(PORT, () => {
-  logger.info(`✅  Serveur ScreenTranslator démarré sur le port ${PORT}`);
-  logger.info(`🌐  LibreTranslate URL : ${process.env.LIBRETRANSLATE_URL}`);
-  logger.info(
-    `🌍  Traduction : ${process.env.DEFAULT_SOURCE_LANG} → ${process.env.DEFAULT_TARGET_LANG}`,
-  );
-});
+if (require.main === module) {
+  app.listen(PORT, () => {
+    logger.info(`✅  Serveur ScreenTranslator démarré sur le port ${PORT}`);
+    logger.info(`🌐  LibreTranslate URL : ${process.env.LIBRETRANSLATE_URL}`);
+    logger.info(
+      `🌍  Traduction : ${process.env.DEFAULT_SOURCE_LANG} → ${process.env.DEFAULT_TARGET_LANG}`,
+    );
+  });
+}
 
 module.exports = app;

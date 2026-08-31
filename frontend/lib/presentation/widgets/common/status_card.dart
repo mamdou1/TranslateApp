@@ -23,7 +23,7 @@ class StatusCard extends StatelessWidget {
                 color : color,
                 shape : BoxShape.circle,
                 boxShadow: isActive ? [
-                  BoxShadow(color: color.withOpacity(0.5),
+                  BoxShadow(color: color.withValues(alpha: 0.5),
                     blurRadius: 8, spreadRadius: 2)
                 ] : null,
               ),

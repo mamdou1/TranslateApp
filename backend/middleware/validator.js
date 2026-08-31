@@ -39,13 +39,23 @@ module.exports = (req, res, next) => {
         error: `Le bloc "${block.id}" dépasse ${MAX_TEXT_LENGTH} caractères`,
       });
     }
-    if (!block.bbox || typeof block.bbox.x !== "number") {
+    const bbox = block.bbox;
+    const coordinates = bbox && [bbox.x, bbox.y, bbox.width, bbox.height];
+    if (
+      !coordinates ||
+      coordinates.some((value) => typeof value !== "number" || !Number.isFinite(value)) ||
+      bbox.x < 0 || bbox.y < 0 || bbox.width <= 0 || bbox.height <= 0
+    ) {
       return res
         .status(400)
         .json({
           error: `Le bloc "${block.id}" doit contenir une bbox valide {x, y, width, height}`,
         });
     }
+  }
+
+  if (new Set(blocks.map((block) => block.id)).size !== blocks.length) {
+    return res.status(400).json({ error: "Les identifiants de blocs doivent être uniques" });
   }
 
   const src = source || process.env.DEFAULT_SOURCE_LANG || "en";

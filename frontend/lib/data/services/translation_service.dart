@@ -7,9 +7,17 @@ import '../../core/constants/app_constants.dart';
 /// Envoie les blocs OCR et reçoit les traductions françaises.
 class TranslationService {
   final http.Client _client;
+  final String baseUrl;
+  final String appSecretKey;
 
-  TranslationService({http.Client? client})
-      : _client = client ?? http.Client();
+  TranslationService({
+    http.Client? client,
+    String? baseUrl,
+    String? appSecretKey,
+  })  : _client = client ?? http.Client(),
+        baseUrl = (baseUrl ?? AppConstants.backendBaseUrl)
+            .replaceFirst(RegExp(r'/+$'), ''),
+        appSecretKey = appSecretKey ?? AppConstants.appSecretKey;
 
   /// Envoie les blocs OCR au backend et retourne les blocs traduits.
   /// En cas d'erreur réseau, retourne les blocs originaux (fallback CDC §2.2).
@@ -25,10 +33,10 @@ class TranslationService {
     try {
       final response = await _client
           .post(
-            Uri.parse('${AppConstants.backendBaseUrl}${AppConstants.translateEndpoint}'),
+            Uri.parse('$baseUrl${AppConstants.translateEndpoint}'),
             headers: {
               'Content-Type'  : 'application/json',
-              'Authorization' : 'Bearer ${AppConstants.appSecretKey}',
+              'Authorization' : 'Bearer $appSecretKey',
             },
             body: jsonEncode({
               'blocks': blocks.map((b) => b.toRequestJson()).toList(),

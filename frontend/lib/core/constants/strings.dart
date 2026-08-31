@@ -3,11 +3,11 @@ class AppStrings {
   AppStrings._();
 
   // App
-  static const String appName = 'ScreenTranslator';
+  static const String appName = 'Manga Trad';
   static const String appTagline = 'Traduisez vos webtoons en temps réel';
 
   // Écran d'accueil
-  static const String homeTitle = 'ScreenTranslator';
+  static const String homeTitle = 'Manga Trad';
   static const String serviceActivate = 'Activer la traduction';
   static const String serviceDeactivate = 'Désactiver la traduction';
   static const String serviceRunning = 'Service actif';
@@ -23,7 +23,7 @@ class AppStrings {
   // Permissions
   static const String permissionOverlayTitle = 'Permission requise';
   static const String permissionOverlayBody =
-      'ScreenTranslator doit afficher une superposition '
+      'Manga Trad doit afficher une superposition '
       'sur les autres applications.';
   static const String permissionMediaTitle = 'Capture d\'écran';
   static const String permissionMediaBody =

@@ -8,8 +8,6 @@ class AppTheme {
   static const Color _primaryColor = Color(0xFF2563EB);
   static const Color _secondaryColor = Color(0xFF1A2238);
   static const Color _accentColor = Color(0xFF3B82F6);
-  static const Color _errorColor = Color(0xFFDC2626);
-  static const Color _warningColor = Color(0xFFEA580C);
 
   // ── Mode clair ─────────────────────────────────────────────────────────────
   static ThemeData get lightTheme => ThemeData(

@@ -60,8 +60,8 @@ class _TranslatedBlock extends StatelessWidget {
           decoration: BoxDecoration(
             // Fond blanc masque le texte anglais d'origine
             color        : block.hasError
-                ? Colors.orange.withOpacity(0.85)
-                : Colors.white.withOpacity(0.95),
+                ? Colors.orange.withValues(alpha: 0.85)
+                : Colors.white.withValues(alpha: 0.95),
             borderRadius : BorderRadius.circular(4),
           ),
           padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 1),

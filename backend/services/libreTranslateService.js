@@ -9,6 +9,21 @@ const { LIBRETRANSLATE_TIMEOUT_MS } = require("../config/constants");
 
 const LIBRE_URL = process.env.LIBRETRANSLATE_URL || "http://localhost:5000";
 const API_KEY = process.env.LIBRETRANSLATE_API_KEY || "";
+const MAX_CONCURRENCY = Math.max(1, Number(process.env.TRANSLATION_CONCURRENCY || 5));
+const CACHE_LIMIT = Math.max(1, Number(process.env.TRANSLATION_CACHE_SIZE || 500));
+const translationCache = new Map();
+
+function cacheKey(text, source, target) {
+  return `${source}:${target}:${text}`;
+}
+
+function remember(key, value) {
+  if (translationCache.has(key)) translationCache.delete(key);
+  translationCache.set(key, value);
+  while (translationCache.size > CACHE_LIMIT) {
+    translationCache.delete(translationCache.keys().next().value);
+  }
+}
 
 /**
  * Traduit un texte unique via LibreTranslate
@@ -18,10 +33,17 @@ const API_KEY = process.env.LIBRETRANSLATE_API_KEY || "";
  * @returns {Promise<string>} Texte traduit
  */
 async function translateText(text, source = "en", target = "fr") {
+  const key = cacheKey(text, source, target);
+  if (translationCache.has(key)) {
+    const cached = translationCache.get(key);
+    translationCache.delete(key);
+    translationCache.set(key, cached);
+    return cached;
+  }
   const payload = { q: text, source, target, format: "text" };
   if (API_KEY) payload.api_key = API_KEY;
 
-  return withRetry(async () => {
+  const translated = await withRetry(async () => {
     const response = await axios.post(`${LIBRE_URL}/translate`, payload, {
       timeout: LIBRETRANSLATE_TIMEOUT_MS,
       headers: { "Content-Type": "application/json" },
@@ -33,6 +55,8 @@ async function translateText(text, source = "en", target = "fr") {
 
     return response.data.translatedText;
   });
+  remember(key, translated);
+  return translated;
 }
 
 /**
@@ -45,42 +69,49 @@ async function translateText(text, source = "en", target = "fr") {
 async function translateBlocks(blocks, source = "en", target = "fr") {
   const start = Date.now();
 
-  const results = await Promise.allSettled(
-    blocks.map(async (block) => {
-      const translated = await translateText(block.text, source, target);
-      return {
-        id: block.id,
-        original: block.text,
-        translated,
-        bbox: block.bbox,
-      };
-    }),
+  const results = new Array(blocks.length);
+  let cursor = 0;
+  async function worker() {
+    while (cursor < blocks.length) {
+      const index = cursor++;
+      const block = blocks[index];
+      try {
+        results[index] = {
+          status: "fulfilled",
+          value: {
+            id: block.id,
+            original: block.text,
+            translated: await translateText(block.text, source, target),
+            bbox: block.bbox,
+          },
+        };
+      } catch (reason) {
+        results[index] = { status: "rejected", reason };
+      }
+    }
+  }
+  await Promise.all(
+    Array.from({ length: Math.min(MAX_CONCURRENCY, blocks.length) }, worker),
   );
 
   const elapsed = Date.now() - start;
   logger.info(`Traduction de ${blocks.length} bloc(s) en ${elapsed}ms`);
 
-  // Séparer succès et échecs
-  const translated = [];
-  const errors = [];
-
-  results.forEach((result, i) => {
+  const translated = results.map((result, i) => {
     if (result.status === "fulfilled") {
-      translated.push(result.value);
-    } else {
-      logger.error(`Erreur bloc "${blocks[i].id}" : ${result.reason.message}`);
-      // Fallback : retourner le texte original
-      errors.push({
-        id: blocks[i].id,
-        original: blocks[i].text,
-        translated: blocks[i].text, // texte original = fallback
-        bbox: blocks[i].bbox,
-        error: true,
-      });
+      return result.value;
     }
+    logger.error(`Erreur bloc "${blocks[i].id}" : ${result.reason.message}`);
+    return {
+      id: blocks[i].id,
+      original: blocks[i].text,
+      translated: blocks[i].text,
+      bbox: blocks[i].bbox,
+      error: true,
+    };
   });
 
-  return { translated: [...translated, ...errors], elapsed };
+  return { translated, elapsed };
 }
 
 /**

@@ -16,14 +16,8 @@ dependencies:
   # OCR local on-device
   google_mlkit_text_recognition: ^0.13.0
 
-  # Capture d'écran MediaProjection
-  flutter_screen_capture: ^1.0.0
-
   # Requêtes HTTP vers le backend
   http: ^1.2.0
-
-  # Gestion du service d'arrière-plan
-  flutter_background_service: ^5.0.5
 
   # Préférences persistantes (settings)
   shared_preferences: ^2.2.2
@@ -33,6 +27,31 @@ dependencies:
 
   # Icônes Material
   cupertino_icons: ^1.0.6
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+  flutter_launcher_icons: ^0.14.4
+
+flutter_launcher_icons:
+  android: true
+  ios: true
+  image_path: "assets/images/manga_trad_icon.png"
+  min_sdk_android: 21
+  remove_alpha_ios: true
+  web:
+    generate: true
+    image_path: "assets/images/manga_trad_icon.png"
+    background_color: "#082A87"
+    theme_color: "#082A87"
+  windows:
+    generate: true
+    image_path: "assets/images/manga_trad_icon.png"
+    icon_size: 256
+  macos:
+    generate: true
+    image_path: "assets/images/manga_trad_icon.png"
 
 flutter:
   uses-material-design: true

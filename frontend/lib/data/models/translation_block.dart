@@ -30,6 +30,13 @@ class TranslationBlock {
     'text': originalText,
     'bbox': bbox.toJson(),
   };
+
+  Map<String, dynamic> toOverlayJson() => {
+    'id': id,
+    'text': translatedText.isEmpty ? originalText : translatedText,
+    'bbox': bbox.toJson(),
+    'error': hasError,
+  };
 }
 
 /// Coordonnées cartésiennes d'un bloc de texte sur l'écran.

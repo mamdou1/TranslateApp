@@ -1,6 +1,6 @@
-# ScreenTranslator — Frontend Flutter
+# Manga Trad — Frontend Flutter
 
-Application mobile Android de traduction automatique de Webtoons en superposition.
+Application mobile Android de traduction automatique de mangas et webtoons en superposition.
 
 ## Prérequis
 
@@ -15,9 +15,9 @@ Application mobile Android de traduction automatique de Webtoons en superpositio
 # 1. Installer les dépendances
 flutter pub get
 
-# 2. Placer votre URL de serveur dans lib/core/constants/app_constants.dart
-#    static const String backendBaseUrl = 'https://VOTRE_VPS_IP:3000';
-#    static const String appSecretKey   = 'votre_clé_secrète';
+# 2. Fournir la configuration sans modifier le code source
+flutter run --dart-define=BACKEND_BASE_URL=https://serveur.example.com `
+  --dart-define=APP_SECRET_KEY=votre_clé_secrète
 
 # 3. Lancer en mode debug
 flutter run
@@ -64,20 +64,15 @@ lib/
 
 ## Permissions Android requises
 
-| Permission | Utilité |
-|---|---|
-| `SYSTEM_ALERT_WINDOW` | Afficher l'overlay par-dessus les autres apps |
-| `FOREGROUND_SERVICE_MEDIA_PROJECTION` | Capture d'écran |
-| `POST_NOTIFICATIONS` | Notification service actif |
-| `INTERNET` | Requêtes vers le backend |
+| Permission                            | Utilité                                       |
+| ------------------------------------- | --------------------------------------------- |
+| `SYSTEM_ALERT_WINDOW`                 | Afficher l'overlay par-dessus les autres apps |
+| `FOREGROUND_SERVICE_MEDIA_PROJECTION` | Capture d'écran                               |
+| `POST_NOTIFICATIONS`                  | Notification service actif                    |
+| `INTERNET`                            | Requêtes vers le backend                      |
 
 ## Configuration backend
 
-Modifier `lib/core/constants/app_constants.dart` :
-
-```dart
-static const String backendBaseUrl = 'https://TON_SERVEUR:3000';
-static const String appSecretKey   = 'ta_clé_APP_SECRET_KEY_du_.env';
-```
-
-Ces deux valeurs doivent correspondre exactement à celles du fichier `.env` du backend.
+`APP_SECRET_KEY` doit correspondre à celle du `.env` backend. L'URL peut être
+changée ensuite dans les paramètres. Utiliser un certificat HTTPS reconnu en
+production; `localhost` désigne le téléphone et non votre ordinateur.

@@ -34,6 +34,9 @@ function cleanOcrText(rawText) {
   text = text.replace(/(?<!\w)[|_]{1,2}(?!\w)/g, "");
   text = text.replace(/--{2,}/g, "—");
 
+  // La suppression d'un artefact peut créer de nouveaux doubles espaces.
+  text = text.replace(/\s{2,}/g, " ");
+
   // 7. Trim final
   text = text.trim();
 

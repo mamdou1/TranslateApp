@@ -2,16 +2,17 @@
  * Constantes globales du projet
  */
 module.exports = {
-  // Langues supportées par LibreTranslate (v1 : EN -> FR uniquement)
-  SUPPORTED_SOURCES: ["en"],
-  SUPPORTED_TARGETS: ["fr"],
+  // Langues latines exposées par l'application. "auto" demande à
+  // LibreTranslate de détecter automatiquement la langue source.
+  SUPPORTED_SOURCES: ["auto", "en", "fr", "es", "de", "it", "pt", "nl", "tr", "pl"],
+  SUPPORTED_TARGETS: ["en", "fr", "es", "de", "it", "pt", "nl", "tr", "pl"],
 
   // Limites de sécurité
   MAX_TEXT_LENGTH: 5000, // Caractères max par requête (une planche complète)
   MAX_BLOCKS_PER_REQUEST: 50, // Blocs OCR max par requête
 
   // Timeouts
-  LIBRETRANSLATE_TIMEOUT_MS: 5000, // 5s max pour la traduction
+  LIBRETRANSLATE_TIMEOUT_MS: 20000,
   HEALTHCHECK_INTERVAL_MS: 30000, // Vérification LibreTranslate toutes les 30s
 
   // Nettoyage OCR

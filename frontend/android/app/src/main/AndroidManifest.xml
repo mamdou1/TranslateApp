@@ -1,4 +1,5 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
     package="com.screentranslator">
 
     <!-- ══ Permissions requises (cf. CDC REQ-F01) ══════════════════════════ -->
@@ -9,6 +10,7 @@
     <!-- Capture d'écran MediaProjection -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
 
     <!-- Notification permanente pour le service d'arrière-plan -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
@@ -17,8 +19,9 @@
     <uses-permission android:name="android.permission.INTERNET" />
 
     <application
-        android:label="ScreenTranslator"
+        android:label="Manga Trad"
         android:icon="@mipmap/ic_launcher"
+        android:allowBackup="false"
         android:usesCleartextTraffic="false">
 
         <!-- Activité principale Flutter -->
@@ -41,7 +44,17 @@
 
         <!-- Service overlay Flutter (flutter_overlay_window) -->
         <service
-            android:name="com.example.flutter_overlay_window.OverlayService"
+            android:name="flutter.overlay.window.flutter_overlay_window.OverlayService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse"
+            tools:replace="android:foregroundServiceType">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="floating translation control shown at the user's request" />
+        </service>
+
+        <service
+            android:name=".ScreenCaptureService"
             android:exported="false"
             android:foregroundServiceType="mediaProjection" />
 

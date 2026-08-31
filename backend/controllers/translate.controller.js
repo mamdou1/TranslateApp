@@ -15,6 +15,14 @@ exports.translate = async (req, res, next) => {
       return res.status(200).json({
         success: true,
         results: [],
+        meta: {
+          totalBlocks: blocks.length,
+          translatedBlocks: 0,
+          failedBlocks: 0,
+          elapsedMs: 0,
+          source,
+          target,
+        },
         message: "Aucun texte valide après nettoyage OCR",
       });
     }

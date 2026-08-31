@@ -11,7 +11,7 @@ class OcrService {
   );
 
   /// Analyse une image et retourne les blocs de texte détectés.
-  /// [imageFile] : capture d'écran temporaire en RAM
+  /// [imageFile] : capture temporaire dans le cache privé de l'application.
   Future<List<TranslationBlock>> extractBlocks(File imageFile) async {
     final inputImage = InputImage.fromFile(imageFile);
     final RecognizedText recognized = await _recognizer.processImage(inputImage);
@@ -20,15 +20,12 @@ class OcrService {
     int index = 0;
 
     for (final block in recognized.blocks) {
-      for (final line in block.lines) {
-        final text = line.text.trim();
-
-        // Filtrer les détections trop courtes ou peu fiables
-        if (text.length < AppConstants.ocrMinTextLength) continue;
-        if (line.boundingBox == null) continue;
-
-        final rect = line.boundingBox!;
-        blocks.add(TranslationBlock(
+      // Une bulle/paragraphe par requête donne davantage de contexte au
+      // traducteur et réduit fortement le nombre d'appels réseau.
+      final text = block.lines.map((line) => line.text.trim()).join(' ').trim();
+      if (text.length < AppConstants.ocrMinTextLength) continue;
+      final rect = block.boundingBox;
+      blocks.add(TranslationBlock(
           id           : 'block_${index.toString().padLeft(3, '0')}',
           originalText : text,
           translatedText: '', // sera rempli par TranslationService
@@ -38,9 +35,8 @@ class OcrService {
             width  : rect.width.toDouble(),
             height : rect.height.toDouble(),
           ),
-        ));
-        index++;
-      }
+      ));
+      index++;
     }
 
     return blocks;

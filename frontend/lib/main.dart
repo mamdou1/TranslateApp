@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_overlay_window/flutter_overlay_window.dart';
 import 'presentation/screens/home/home_screen.dart';
-import 'presentation/screens/overlay/overlay_entry_point.dart';
+import 'presentation/screens/overlay/overlay_entry_point.dart' hide overlayMain;
 import 'core/theme/app_theme.dart';
+import 'data/services/settings_service.dart';
 
 /// Point d'entrée principal de l'application ScreenTranslator
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await SettingsService.create();
 
   // Forcer l'orientation portrait pour la lecture de manga
   SystemChrome.setPreferredOrientations([
@@ -29,13 +30,16 @@ class ScreenTranslatorApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'ScreenTranslator',
-      debugShowCheckedModeBanner: false,
-      theme: AppTheme.lightTheme,
-      darkTheme: AppTheme.darkTheme,
-      themeMode: ThemeMode.dark, // Dark mode par défaut (CDC §4.2)
-      home: const HomeScreen(),
+    return ValueListenableBuilder<bool>(
+      valueListenable: SettingsService.darkModeNotifier,
+      builder: (_, darkMode, __) => MaterialApp(
+        title: 'Manga Trad',
+        debugShowCheckedModeBanner: false,
+        theme: AppTheme.lightTheme,
+        darkTheme: AppTheme.darkTheme,
+        themeMode: darkMode ? ThemeMode.dark : ThemeMode.light,
+        home: const HomeScreen(),
+      ),
     );
   }
 }

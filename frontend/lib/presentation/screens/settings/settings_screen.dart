@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 import '../../../core/constants/strings.dart';
+import '../../../core/constants/app_constants.dart';
 import '../../../data/services/settings_service.dart';
 
 /// Écran des paramètres utilisateur
@@ -15,6 +17,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
   bool _autoScroll = false;
   bool _darkMode   = true;
   bool _loading    = true;
+  String _sourceLang = 'en';
+  String _targetLang = 'fr';
 
   @override
   void initState() {
@@ -28,14 +32,36 @@ class _SettingsScreenState extends State<SettingsScreen> {
       _serverUrlCtrl.text = _settings.serverUrl;
       _autoScroll         = _settings.autoScroll;
       _darkMode           = _settings.darkMode;
+      _sourceLang         = _settings.sourceLang;
+      _targetLang         = _settings.targetLang;
+      if (!AppConstants.sourceLanguages.containsKey(_sourceLang)) {
+        _sourceLang = AppConstants.defaultSourceLang;
+      }
+      if (!AppConstants.targetLanguages.containsKey(_targetLang)) {
+        _targetLang = AppConstants.defaultTargetLang;
+      }
       _loading            = false;
     });
   }
 
   Future<void> _saveSettings() async {
-    await _settings.setServerUrl(_serverUrlCtrl.text.trim());
+    final serverUrl = _serverUrlCtrl.text.trim();
+    final uri = Uri.tryParse(serverUrl);
+    final allowedScheme = uri?.scheme == 'https' ||
+        (kDebugMode && uri?.scheme == 'http');
+    if (uri == null || !allowedScheme || uri.host.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(kDebugMode
+            ? 'Saisissez une URL HTTP ou HTTPS valide'
+            : 'Saisissez une URL HTTPS valide')),
+      );
+      return;
+    }
+    await _settings.setServerUrl(serverUrl);
     await _settings.setAutoScroll(_autoScroll);
     await _settings.setDarkMode(_darkMode);
+    await _settings.setSourceLang(_sourceLang);
+    await _settings.setTargetLang(_targetLang);
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Paramètres enregistrés')),
@@ -74,10 +100,40 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
                 // ── Traduction ─────────────────────────────────────────────
                 _sectionTitle('Traduction'),
+                DropdownButtonFormField<String>(
+                  initialValue: _sourceLang,
+                  decoration: const InputDecoration(
+                    labelText: AppStrings.settingsSourceLang,
+                    border: OutlineInputBorder(),
+                  ),
+                  items: AppConstants.sourceLanguages.entries
+                      .map((entry) => DropdownMenuItem(
+                            value: entry.key,
+                            child: Text(entry.value),
+                          ))
+                      .toList(),
+                  onChanged: (value) => setState(() => _sourceLang = value ?? 'en'),
+                ),
+                const SizedBox(height: 12),
+                DropdownButtonFormField<String>(
+                  initialValue: _targetLang,
+                  decoration: const InputDecoration(
+                    labelText: AppStrings.settingsTargetLang,
+                    border: OutlineInputBorder(),
+                  ),
+                  items: AppConstants.targetLanguages.entries
+                      .map((entry) => DropdownMenuItem(
+                            value: entry.key,
+                            child: Text(entry.value),
+                          ))
+                      .toList(),
+                  onChanged: (value) => setState(() => _targetLang = value ?? 'fr'),
+                ),
+                const SizedBox(height: 12),
                 SwitchListTile(
                   title: const Text(AppStrings.settingsAutoScroll),
                   subtitle: const Text(
-                    'Traduit automatiquement après 1,5s d\'arrêt de défilement',
+                    'Vérifie la page toutes les 4 s et ignore les pages inchangées',
                   ),
                   value   : _autoScroll,
                   onChanged: (v) => setState(() => _autoScroll = v),
